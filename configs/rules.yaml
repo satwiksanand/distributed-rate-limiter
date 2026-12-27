@@ -1,0 +1,18 @@
+default_failure_mode: "fail_open" # or "fail_closed" if Redis times out
+
+rules:
+  - id: "auth-login"
+    endpoint: "/api/login"
+    key_by: "ip"                  # "ip", "user_id", or "api_key"
+    on_limit: "drop"              # Option 1: Return 429 immediately
+    params:
+      capacity: 5
+      refill_rate: 2.0
+
+  - id: "order-create"
+    endpoint: "/api/orders"
+    key_by: "user_id"
+    on_limit: "queue"             # Option 2: Push to RabbitMQ for delayed processing
+    params:
+      capacity: 10
+      refill_rate: 2.0            # tokens per second
